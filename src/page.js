@@ -23,16 +23,16 @@ export const PAGE_HTML = `<!DOCTYPE html>
     animation: twinkle 1.2s ease-in-out infinite alternate; }
   @keyframes twinkle { from { opacity: .35; } to { opacity: 1; } }
   main { position: relative; z-index: 3; max-width: 560px; margin: 0 auto;
-    padding: 88px 18px 120px; text-align: center; }
+    padding: 64px 18px 120px; text-align: center; }
   h1 { font-size: 34px; letter-spacing: 4px; color: #fbbf24;
     text-shadow: 0 2px 14px rgba(251,191,36,.45); margin-bottom: 6px; }
   .sub { color: #d6e9d8; margin-bottom: 22px; font-size: 15px; }
   .card { background: rgba(255,255,255,.07); border: 1px solid rgba(251,191,36,.35);
-    border-radius: 18px; padding: 22px 18px; margin: 14px 0; backdrop-filter: blur(4px); }
-  .big-number { font-size: 96px; font-weight: 900; color: #fbbf24; line-height: 1.1;
+    border-radius: 18px; padding: 18px 16px; margin: 12px 0; backdrop-filter: blur(4px); }
+  .big-number { font-size: 84px; font-weight: 900; color: #fbbf24; line-height: 1.1;
     text-shadow: 0 4px 24px rgba(251,191,36,.5); }
   .hint { font-size: 17px; line-height: 1.7; color: #fef9ec; }
-  .muted { color: #b9d3bc; font-size: 14px; line-height: 1.6; }
+  .muted { color: #cfe6d2; font-size: 15px; line-height: 1.6; }
   input[type=text], input[type=password] {
     width: 100%; font-size: 20px; padding: 14px; border-radius: 12px; border: none;
     text-align: center; margin: 10px 0; }
@@ -47,13 +47,13 @@ export const PAGE_HTML = `<!DOCTYPE html>
   .btn-sub { width: 100%; font-size: 17px; padding: 13px; margin: 6px 0;
     background: rgba(255,255,255,.12); color: #fef9ec;
     border: 1px solid rgba(255,255,255,.3); }
-  .btn-small { font-size: 14px; padding: 7px 12px; background: rgba(255,255,255,.14);
+  .btn-small { font-size: 15px; padding: 10px 16px; min-height: 42px; background: rgba(255,255,255,.14);
     color: #fef9ec; border-radius: 9px; }
   .btn-danger { background: rgba(185,28,28,.85); color: #fff; }
   .row { display: flex; gap: 8px; } .row > * { flex: 1; }
-  .list { text-align: left; max-height: 42vh; overflow-y: auto; }
+  .list { text-align: left; max-height: 260px; overflow-y: auto; margin: 8px 0; padding-right: 2px; }
   .list .item { display: flex; justify-content: space-between; align-items: center;
-    padding: 9px 4px; border-bottom: 1px solid rgba(255,255,255,.12); font-size: 17px; }
+    padding: 8px 4px; min-height: 52px; border-bottom: 1px solid rgba(255,255,255,.12); font-size: 17px; }
   .badge { display: inline-block; background: #b91c1c; color: #fff; border-radius: 999px;
     padding: 2px 12px; font-size: 14px; font-weight: 700; }
   .badge.green { background: #15803d; } .badge.gray { background: #57534e; }
@@ -80,6 +80,8 @@ export const PAGE_HTML = `<!DOCTYPE html>
   body.projection .proj-big { font-size: 64px; font-weight: 900; line-height: 1.35; }
   body.projection .proj-number { font-size: 170px; }
   body.projection .danmaku { font-size: 32px; }
+  body.projection .progress { font-size: 26px; }
+  body.projection .hint { font-size: 30px; line-height: 1.8; }
   .qr { background: #fff; padding: 14px; border-radius: 18px; display: inline-block; }
   .qr img { width: min(46vh, 420px); height: auto; display: block; }
   .tree { position: fixed; bottom: 0; left: 2vw; z-index: 2; pointer-events: none;
@@ -91,6 +93,7 @@ export const PAGE_HTML = `<!DOCTYPE html>
     border-radius: 50% 50% 0 0 / 100% 100% 0 0; pointer-events: none; }
   .countdown { font-size: min(180px, 30vw); font-weight: 900; color: #fbbf24;
     text-shadow: 0 6px 40px rgba(251,191,36,.6); }
+  details summary { cursor: pointer; padding: 10px 0; font-size: 16px; }
   .error { color: #fca5a5; min-height: 22px; margin-top: 8px; font-size: 15px; }
   /* 梗圖輪播（A 版）：單張大圖置中，3 張每 2.5 秒淡入淡出，純 CSS 不靠輪詢 */
   .meme-carousel { position: relative; width: min(52vh, 88vw); aspect-ratio: 1;
@@ -189,7 +192,8 @@ async function api(path, body, isHost) {
 let lastChangedAt = Date.now();
 async function refresh(force) {
   try {
-    const q = "?token=" + encodeURIComponent(token);
+    const q = "?token=" + encodeURIComponent(token) +
+      "&since=" + (seenMsgId === null ? -1 : seenMsgId);
     const data = view === "host" && hostAuthed
       ? await api("/api/state" + q, null, true)
       : await api("/api/state" + q);
@@ -234,7 +238,7 @@ window.addEventListener("hashchange", () => {
 // 避免擋住抽籤內容。載入/重新整理/切回前景時歷史彈幕只標已讀，不重播。
 const DM_MAX_ON_SCREEN = view === "projection" ? 12 : 8;
 const DM_LANES = 8;
-const DM_QUEUE_MAX = 60; // 排隊上限，超過丟最舊的（顯示端而已，不影響送出）
+const DM_QUEUE_MAX = 300; // 30 人同時各送 3–4 則約 105 則，佇列要裝得下不丟
 const dmQueue = [];
 const dmLaneFreeAt = new Array(DM_LANES).fill(0);
 let dmOnScreen = 0;
@@ -242,7 +246,8 @@ let dmOnScreen = 0;
 function playNewDanmaku() {
   if (!state) return;
   const msgs = state.messages || [];
-  const maxId = msgs.length ? msgs[msgs.length - 1].id : 0;
+  const maxId = state.latestMsgId ??
+    (msgs.length ? msgs[msgs.length - 1].id : 0);
   if (seenMsgId === null || document.hidden || dmSkipHistory) {
     // 第一次載入或背景期間累積的：全部標已讀，不噴出來
     dmSkipHistory = false;
@@ -282,7 +287,7 @@ function spawnDanmaku(m, lane, now) {
   const fontSize = view === "projection" ? 32 : 18;
   el.style.fontSize = fontSize + "px";
   // 軌道在畫面上半部，避開中央號碼與下方按鈕/彈幕輸入列；加一點隨機偏移不死板
-  const jitter = view === "projection" ? 14 : 9;
+  const jitter = view === "projection" ? 8 : 6;
   el.style.top = "calc(" + (10 + lane * 5.2) + "vh + " +
     Math.round(Math.random() * jitter * 2 - jitter) + "px)";
   layer.appendChild(el);
@@ -291,7 +296,7 @@ function spawnDanmaku(m, lane, now) {
   const distance = window.innerWidth + textWidth + 40;
   // 速度以 px/秒計（舊版固定 9 秒，手機畫面窄就變龜速爬行）；
   // 長文稍快、每則 ±15% 隨機，像 Bilibili 彈幕自然錯開
-  const base = view === "projection" ? 210 : 125;
+  const base = view === "projection" ? 280 : 160;
   const speed = base * (1 + Math.min(textWidth / window.innerWidth, 1) * 0.45) *
     (0.88 + Math.random() * 0.24); // px/s
   const duration = distance / speed * 1000;
@@ -317,9 +322,13 @@ function renderDanmakuBar() {
     '<input id="dmInput" type="text" maxlength="40" placeholder="打彈幕…" autocomplete="off">' +
     '<button id="dmSend" type="button">送出</button></div>';
   const input = document.getElementById("dmInput");
+  let sending = false;
   const send = async () => {
+    if (sending) return; // 防 Enter/點擊重複觸發送兩次
     const text = input.value.trim();
     if (!text) return;
+    sending = true;
+    setTimeout(() => { sending = false; }, 400);
     input.value = "";
     input.focus(); // 鍵盤不收起，可連發
     try { await api("/api/message", { token, text }); refresh(); }
@@ -327,7 +336,13 @@ function renderDanmakuBar() {
   };
   document.getElementById("dmSend").addEventListener("mousedown", (e) => e.preventDefault());
   document.getElementById("dmSend").addEventListener("click", send);
-  input.addEventListener("keydown", (e) => { if (e.key === "Enter") send(); });
+  input.addEventListener("keydown", (e) => {
+    // 中文輸入法選字按 Enter 是確認候選字，不是送出；忽略組字中的 Enter
+    if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229) {
+      e.preventDefault();
+      send();
+    }
+  });
 }
 
 // ---------- 共用片段 ----------
@@ -401,7 +416,7 @@ function renderParticipant() {
 
   if (s.ended) {
     html += '<div class="card"><p class="hint">🎄 Merry Christmas！</p>' +
-      '<p class="hint">活動結束，謝謝大家！</p></div>' + memeCarousel(true);
+      '<p class="hint">活動結束，謝謝大家！</p></div>';
     if (s.me) {
       html += '<div class="card"><p class="muted">' + esc(s.me.name) +
         '，你抽到的禮物</p>' +
@@ -410,6 +425,7 @@ function renderParticipant() {
         '<p class="hint">壞禮物：' + (s.myBad
           ? "紅色貼紙 " + s.myBad.giftNumber + " 號" : "未進行") + "</p></div>";
     }
+    html += memeCarousel(true);
   } else if (!s.me) {
     if (s.locked) {
       html += '<div class="card"><p class="hint">遊戲已經開始，不能再加入了。</p>' +
@@ -471,16 +487,25 @@ function renderParticipant() {
   $app.innerHTML = html;
 
   const joinBtn = document.getElementById("joinBtn");
-  if (joinBtn) joinBtn.onclick = async () => {
-    const name = document.getElementById("joinName").value.trim();
-    if (!name) return;
+  if (joinBtn) {
+    const nameInput = document.getElementById("joinName");
+    nameInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229) joinBtn.click();
+    });
+    joinBtn.onclick = async () => {
+    const name = nameInput.value.trim();
+    if (!name) {
+      document.getElementById("joinErr").textContent = "先輸入你的名字";
+      nameInput.focus(); return;
+    }
     try {
       state = await api("/api/join", { name, token });
       render();
     } catch (e) {
       document.getElementById("joinErr").textContent = e.message;
     }
-  };
+    };
+  }
   const dg = document.getElementById("drawGood");
   if (dg) dg.onclick = () => drawWithReveal("good");
   const db = document.getElementById("drawBad");
@@ -525,6 +550,9 @@ function renderHost() {
       '<input id="pinInput" type="password" inputmode="numeric" placeholder="密碼">' +
       '<button class="btn-main" id="pinBtn">進入後台</button>' +
       '<p class="error" id="pinErr"></p></div>';
+    document.getElementById("pinInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") document.getElementById("pinBtn").click();
+    });
     document.getElementById("pinBtn").onclick = async () => {
       hostPin = document.getElementById("pinInput").value;
       try {
@@ -571,11 +599,12 @@ function renderHost() {
     '<span class="progress">已抽 ' + g.drawnCount + " / " + g.total + "</span></p>";
   if (!g.open && g.stage === "idle") {
     html += '<button class="btn-gold" id="randomFirst">隨機抽第一位並開始</button>' +
-      '<p class="muted">按下去就開始抽選、鎖定加入。或手動點選第一位：</p><div class="list">' +
+      '<p class="muted">按下去就開始抽選、鎖定加入。</p>' +
+      '<details><summary class="muted">或手動點選第一位</summary><div class="list">' +
       s.participants.map((p) =>
         '<div class="item"><span>' + p.number + " 號　" + esc(p.name) +
         '</span><button class="btn-small" data-first="' + p.id +
-        '">選他並開始</button></div>').join("") + "</div>";
+        '">選他並開始</button></div>').join("") + "</div></details>";
   } else if (g.stage === "done") {
     html += '<p class="hint">好禮物全部抽完了！</p>';
   } else if (g.current) {
@@ -745,10 +774,7 @@ function render() {
     document.getElementById("toPart").onclick = () => { location.hash = ""; };
     document.getElementById("toProj").onclick = () => { location.hash = "#projection"; };
   } else {
-    nav.innerHTML = '<button class="btn-small" id="toHost">主持人</button>' +
-      '<button class="btn-small" id="toProj">投影模式</button>';
-    document.getElementById("toHost").onclick = () => { location.hash = "#host"; };
-    document.getElementById("toProj").onclick = () => { location.hash = "#projection"; };
+    nav.innerHTML = ""; // 參加者畫面不放主持人/投影入口，避免誤觸與困惑
   }
   if (view === "host") renderHost();
   else if (view === "projection") renderProjection();

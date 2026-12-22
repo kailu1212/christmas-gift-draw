@@ -112,7 +112,7 @@ export class GiftRoom {
     return req.headers.get("x-host-pin") === this.hostPin();
   }
 
-  publicState(myToken, asHost) {
+  publicState(myToken, asHost, sinceMsgId = null) {
     const s = this.state;
     const me = myToken
       ? s.participants.find((p) => p.token === myToken) || null
@@ -158,7 +158,12 @@ export class GiftRoom {
         ? { giftNumber: s.bad.drawn[me.id] }
         : null,
       danmakuEnabled: s.danmakuEnabled,
-      messages: s.messages.slice(-60),
+      latestMsgId: s.nextMsgId - 1,
+      // 輪詢帶 since 時只回增量，避免 30 人同時洗版時舊彈幕被最近 60 則擠掉；
+      // 未帶 since（加入/抽籤等回傳）維持回最近 60 則歷史。
+      messages: sinceMsgId == null
+        ? s.messages.slice(-60)
+        : s.messages.filter((m) => m.id > sinceMsgId).slice(-300),
       good: {
         open: s.good.open,
         stage: s.good.stage,
@@ -209,7 +214,13 @@ export class GiftRoom {
     try {
       // ---- 讀狀態（輪詢）----
       if (path === "/api/state") {
-        return this.json(this.publicState(myToken, asHost));
+        const sinceRaw = url.searchParams.get("since");
+        const sinceMsgId = sinceRaw == null ? null : Number(sinceRaw);
+        return this.json(this.publicState(
+          myToken,
+          asHost,
+          Number.isFinite(sinceMsgId) ? sinceMsgId : null,
+        ));
       }
 
       // ---- 加入 ----
@@ -246,7 +257,7 @@ export class GiftRoom {
           text,
           ts: Date.now(),
         });
-        if (s.messages.length > 200) s.messages = s.messages.slice(-200);
+        if (s.messages.length > 300) s.messages = s.messages.slice(-300);
         await this.save();
         return this.json({ ok: true });
       }
@@ -453,7 +464,9 @@ export class GiftRoom {
             const prev = s.snapshots.pop();
             if (!prev) return this.json({ error: "沒有可撤銷的步驟" }, 400);
             const snapshots = s.snapshots;
-            this.state = { ...prev, snapshots };
+            // version 必須單調遞增，否則還原舊版號後 save 會跟撤銷前同號，
+            // 參加者輪詢判定沒變化就不重繪（撤銷抽籤後按鈕不回來）
+            this.state = { ...prev, snapshots, version: s.version };
             break;
           }
 
