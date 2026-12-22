@@ -1,5 +1,6 @@
 import QRCode from "qrcode";
 import { PAGE_HTML } from "./page.js";
+import { MEMES } from "./memes.js";
 
 // 聖誕交換禮物抽籤 — Cloudflare Worker + Durable Object
 // 單一房間（DO）保存整場狀態，伺服器是唯一真相；
@@ -505,6 +506,20 @@ export default {
         headers: {
           "content-type": "image/svg+xml",
           "cache-control": "public, max-age=3600",
+        },
+      });
+    }
+
+    if (url.pathname.startsWith("/memes/")) {
+      // 梗圖輪播：base64 內嵌、長快取，每台裝置只抓一次，不吃輪詢額度
+      const name = url.pathname.slice("/memes/".length);
+      const b64 = MEMES[name];
+      if (!b64) return new Response("not found", { status: 404 });
+      const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+      return new Response(bytes, {
+        headers: {
+          "content-type": "image/jpeg",
+          "cache-control": "public, max-age=31536000, immutable",
         },
       });
     }

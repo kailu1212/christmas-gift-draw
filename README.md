@@ -68,10 +68,10 @@ node test/screenshots.mjs   # 截圖三畫面到 screenshots/
    （人不在主持人可幫他抽或隨機換一位；不抽到自己、最後一人不落單）
 4. 壞禮物：主持人開放全場自己按抽，沒抽的一鍵分配
    （已抽號碼不換、不重複、不抽到自己），倒數 3、2、1 同時拆；
-   拆完自動進入「壞禮物拆完了」狀態，展示最搞笑的 3 份，
-   主持人可再倒數一次
+   拆完自動進入「壞禮物拆完了」狀態，投影輪播搞笑梗圖
+   （黑人問號、無言小貓、藏狐，每 2.5 秒換張），主持人可再倒數一次
 5. 結束：好禮物抽完或壞禮物拆完（任一即可）後，主持人按「結束活動」，
-   投影顯示 Merry Christmas，手機顯示自己抽到的好／壞禮物號碼回顧
+   投影顯示 Merry Christmas＋梗圖輪播，手機顯示梗圖與自己抽到的好／壞禮物號碼回顧
 6. 好壞禮物是獨立開關，先做哪個都可以；彈幕手機下方打字，
    右到左飄過投影與手機，可連發
 
@@ -79,6 +79,7 @@ node test/screenshots.mjs   # 截圖三畫面到 screenshots/
 
 - `src/worker.js` — Worker 路由 + Durable Object 狀態與規則
 - `src/page.js` — 前端單頁（參加者／主持人／投影三畫面）
+- `src/memes/` — 梗圖原圖；`src/memes.js` — base64 內嵌版，Worker 以 `/memes/` 長快取 serve
 - `wrangler.toml` — Durable Object binding 與 migration
 - `test/e2e.mjs` — 三 client 同步與規則實測
 - `test/screenshots.mjs` — 三畫面截圖

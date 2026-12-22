@@ -64,10 +64,9 @@ export const PAGE_HTML = `<!DOCTYPE html>
   .danmaku-layer { position: fixed; inset: 0; pointer-events: none; z-index: 5;
     overflow: hidden; }
   .danmaku { position: absolute; left: 100vw; white-space: nowrap; font-weight: 700;
-    font-size: 18px; line-height: 1.3; color: #fff;
-    text-shadow: 0 1px 6px rgba(0,0,0,.8); animation: fly linear forwards;
-    will-change: transform; }
-  @keyframes fly { to { transform: translateX(calc(-100vw - 100%)); } }
+    font-size: 18px; line-height: 1.3; color: #fff; opacity: 0;
+    text-shadow: 0 1px 6px rgba(0,0,0,.8);
+    will-change: transform, opacity; transform: translate3d(0,0,0); }
   .danmaku-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
     display: flex; gap: 8px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
     background: rgba(2,23,11,.92); border-top: 1px solid rgba(251,191,36,.35); }
@@ -93,6 +92,29 @@ export const PAGE_HTML = `<!DOCTYPE html>
   .countdown { font-size: min(180px, 30vw); font-weight: 900; color: #fbbf24;
     text-shadow: 0 6px 40px rgba(251,191,36,.6); }
   .error { color: #fca5a5; min-height: 22px; margin-top: 8px; font-size: 15px; }
+  /* 梗圖輪播（A 版）：單張大圖置中，3 張每 2.5 秒淡入淡出，純 CSS 不靠輪詢 */
+  .meme-carousel { position: relative; width: min(52vh, 88vw); aspect-ratio: 1;
+    margin: 18px auto 6px; }
+  .meme-carousel.small { width: min(240px, 70vw); margin-top: 12px; }
+  .meme-carousel img { position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; border-radius: 22px; opacity: 0;
+    box-shadow: 0 14px 44px rgba(0,0,0,.55);
+    animation: memeFade 7.5s ease-in-out infinite; }
+  .meme-carousel img:nth-child(2) { animation-delay: 2.5s; }
+  .meme-carousel img:nth-child(3) { animation-delay: 5s; }
+  @keyframes memeFade {
+    0% { opacity: 0; } 6% { opacity: 1; } 33% { opacity: 1; }
+    40%, 100% { opacity: 0; }
+  }
+  .meme-dots { margin-top: 12px; font-size: 18px; letter-spacing: 10px;
+    color: rgba(251,191,36,.35); }
+  .meme-dots i { font-style: normal; animation: memeDot 7.5s ease-in-out infinite; }
+  .meme-dots i:nth-child(2) { animation-delay: 2.5s; }
+  .meme-dots i:nth-child(3) { animation-delay: 5s; }
+  @keyframes memeDot {
+    0%, 40%, 100% { color: rgba(251,191,36,.35); }
+    6%, 33% { color: #fbbf24; }
+  }
 </style>
 </head>
 <body>
@@ -242,12 +264,15 @@ function playNewDanmaku() {
 function pumpDanmaku() {
   const now = Date.now();
   while (dmQueue.length && dmOnScreen < DM_MAX_ON_SCREEN) {
-    const lane = dmLaneFreeAt.findIndex((t) => t <= now);
-    if (lane === -1) break; // 軌道全忙，等下一輪
+    // 隨機挑一條空軌道，避免永遠由上往下排、看起來很機械
+    const free = [];
+    for (let i = 0; i < DM_LANES; i++) if (dmLaneFreeAt[i] <= now) free.push(i);
+    if (!free.length) break; // 軌道全忙，等下一輪
+    const lane = free[Math.floor(Math.random() * free.length)];
     spawnDanmaku(dmQueue.shift(), lane, now);
   }
 }
-setInterval(pumpDanmaku, 300);
+setInterval(pumpDanmaku, 60); // 細粒度放行，進場時機不被 300ms 節拍卡住
 
 function spawnDanmaku(m, lane, now) {
   const layer = document.getElementById("danmakuLayer");
@@ -256,17 +281,30 @@ function spawnDanmaku(m, lane, now) {
   el.textContent = m.name + "：" + m.text;
   const fontSize = view === "projection" ? 32 : 18;
   el.style.fontSize = fontSize + "px";
-  // 軌道固定在畫面上半部，避開中央號碼與下方按鈕/彈幕輸入列
-  el.style.top = (11 + lane * 5) + "vh";
-  const duration = 9000;
-  el.style.animationDuration = duration + "ms";
+  // 軌道在畫面上半部，避開中央號碼與下方按鈕/彈幕輸入列；加一點隨機偏移不死板
+  const jitter = view === "projection" ? 14 : 9;
+  el.style.top = "calc(" + (10 + lane * 5.2) + "vh + " +
+    Math.round(Math.random() * jitter * 2 - jitter) + "px)";
   layer.appendChild(el);
   dmOnScreen++;
-  // 同軌道要等這則尾巴完全進畫面才能放下一則，避免重疊
   const textWidth = el.offsetWidth || (m.name.length + m.text.length + 1) * fontSize;
-  const speed = (window.innerWidth + textWidth) / duration; // px/ms
-  dmLaneFreeAt[lane] = now + textWidth / speed + 400;
-  setTimeout(() => { el.remove(); dmOnScreen--; pumpDanmaku(); }, duration + 200);
+  const distance = window.innerWidth + textWidth + 40;
+  // 速度以 px/秒計（舊版固定 9 秒，手機畫面窄就變龜速爬行）；
+  // 長文稍快、每則 ±15% 隨機，像 Bilibili 彈幕自然錯開
+  const base = view === "projection" ? 210 : 125;
+  const speed = base * (1 + Math.min(textWidth / window.innerWidth, 1) * 0.45) *
+    (0.88 + Math.random() * 0.24); // px/s
+  const duration = distance / speed * 1000;
+  // transform 位移（GPU 加速）+ 淡入淡出，右邊平滑滑入、不突然跳出
+  el.animate([
+    { transform: "translate3d(0,0,0)", opacity: 0 },
+    { opacity: 1, offset: 0.04 },
+    { opacity: 1, offset: 0.92 },
+    { transform: "translate3d(-" + distance + "px,0,0)", opacity: 0 },
+  ], { duration, easing: "linear", fill: "forwards" });
+  // 同軌道等這則尾巴進畫面留一點間距就能放下一則
+  dmLaneFreeAt[lane] = now + (textWidth + 60) / speed * 1000;
+  setTimeout(() => { el.remove(); dmOnScreen--; pumpDanmaku(); }, duration + 100);
 }
 function renderDanmakuBar() {
   const bar = document.getElementById("danmakuBar");
@@ -345,6 +383,15 @@ function goodStatusText() {
   return "";
 }
 
+// 梗圖輪播：黑人問號、無言小貓、藏狐，圖片走 /memes/ 長快取
+function memeCarousel(small) {
+  return '<div class="meme-carousel' + (small ? " small" : "") + '">' +
+    '<img src="/memes/black-question.jpg" alt="黑人問號梗圖">' +
+    '<img src="/memes/speechless-cat.jpg" alt="無言小貓梗圖">' +
+    '<img src="/memes/tibetan-fox.jpg" alt="藏狐梗圖"></div>' +
+    '<div class="meme-dots"><i>●</i><i>●</i><i>●</i></div>';
+}
+
 // ---------- 參加者 ----------
 function renderParticipant() {
   const s = state;
@@ -354,7 +401,7 @@ function renderParticipant() {
 
   if (s.ended) {
     html += '<div class="card"><p class="hint">🎄 Merry Christmas！</p>' +
-      '<p class="hint">活動結束，謝謝大家！</p></div>';
+      '<p class="hint">活動結束，謝謝大家！</p></div>' + memeCarousel(true);
     if (s.me) {
       html += '<div class="card"><p class="muted">' + esc(s.me.name) +
         '，你抽到的禮物</p>' +
@@ -407,13 +454,11 @@ function renderParticipant() {
     if (s.myBad) {
       html += '<p class="hint">你抽到紅色貼紙</p><div class="big-number">' +
         s.myBad.giftNumber + "</div>" + (badDone()
-          ? '<p class="hint">壞禮物拆完了！</p>' +
-            '<p class="muted">看看誰的最好笑，展示最搞笑的 3 份</p>'
+          ? '<p class="hint">壞禮物拆完了！</p>' + memeCarousel(true)
           : '<p class="muted">去拿紅色貼紙 ' + s.myBad.giftNumber +
             " 號，等主持人倒數同時拆</p>");
     } else if (badDone()) {
-      html += '<p class="hint">壞禮物拆完了！</p>' +
-        '<p class="muted">展示最搞笑的 3 份</p>';
+      html += '<p class="hint">壞禮物拆完了！</p>' + memeCarousel(true);
     } else if (b.open) {
       html += '<p class="hint">壞禮物開放抽籤！</p>' +
         '<button class="btn-main" id="drawBad">抽壞禮物</button>' +
@@ -562,7 +607,7 @@ function renderHost() {
     html += '<div class="countdown" id="countdownEl">' + cdHost + "</div>";
   if (badDone()) {
     html += '<p class="hint">壞禮物拆完了！</p>' +
-      '<p class="muted">請大家展示最搞笑的 3 份。有人沒跟上可以再倒數一次；' +
+      '<p class="muted">有人沒跟上可以再倒數一次；' +
       '都好了就結束活動，或繼續另一個環節。</p>' +
       '<button class="btn-gold" id="countdownBtn">再倒數一次</button>' +
       '<button class="btn-main" id="endBtnBad">結束活動</button>';
@@ -652,7 +697,7 @@ function renderProjection() {
   const cd = countdownText();
   if (s.ended) {
     html += '<p class="proj-big">Merry Christmas 🎄</p>' +
-      '<p class="proj-big">謝謝大家！</p>';
+      '<p class="proj-big">謝謝大家！</p>' + memeCarousel(false);
   } else if (cd) {
     html += '<div class="countdown" id="countdownEl">' + cd + "</div>" +
       '<p class="proj-big">壞禮物倒數拆！</p>';
@@ -673,8 +718,7 @@ function renderProjection() {
       html += '<p class="progress">好禮物已抽 ' + g.drawnCount + " / " + g.total + "</p>";
     }
     if (badDone()) {
-      html += '<p class="proj-big">壞禮物拆完了！</p>' +
-        '<p class="hint">展示最搞笑的 3 份</p>';
+      html += '<p class="proj-big">壞禮物拆完了！</p>' + memeCarousel(false);
     } else if (b.open) {
       html += '<p class="proj-big">壞禮物開放抽籤！</p>' +
         '<p class="progress">已抽 ' + b.drawnCount + " / " + b.total + "</p>";
