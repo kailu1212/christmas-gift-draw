@@ -58,8 +58,9 @@ export const PAGE_HTML = `<!DOCTYPE html>
     padding: 2px 12px; font-size: 14px; font-weight: 700; }
   .badge.green { background: #15803d; } .badge.gray { background: #57534e; }
   .progress { font-size: 15px; color: #d6e9d8; margin: 6px 0; }
-  .topnav { position: fixed; top: 34px; right: 12px; z-index: 10; display: flex; gap: 8px; }
-  .topnav button { opacity: .75; } .topnav button:hover { opacity: 1; }
+  .topnav { position: fixed; top: 34px; right: 12px; z-index: 10; display: flex; gap: 6px; }
+  .topnav button { opacity: .75; font-size: 13px; padding: 6px 10px; min-height: 32px; }
+  .topnav button:hover { opacity: 1; }
   /* 彈幕 */
   .danmaku-layer { position: fixed; inset: 0; pointer-events: none; z-index: 5;
     overflow: hidden; }
@@ -774,7 +775,10 @@ function render() {
     document.getElementById("toPart").onclick = () => { location.hash = ""; };
     document.getElementById("toProj").onclick = () => { location.hash = "#projection"; };
   } else {
-    nav.innerHTML = ""; // 參加者畫面不放主持人/投影入口，避免誤觸與困惑
+    nav.innerHTML = '<button class="btn-small" id="toHost">主持人</button>' +
+      '<button class="btn-small" id="toProj">投影模式</button>';
+    document.getElementById("toHost").onclick = () => { location.hash = "#host"; };
+    document.getElementById("toProj").onclick = () => { location.hash = "#projection"; };
   }
   if (view === "host") renderHost();
   else if (view === "projection") renderProjection();
