@@ -39,6 +39,8 @@ export const PAGE_HTML = `<!DOCTYPE html>
   button { font-family: inherit; cursor: pointer; border: none; border-radius: 14px;
     font-weight: 700; transition: transform .08s; }
   button:active { transform: scale(.97); }
+  button:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+  button:disabled:active { transform: none; }
   .btn-main { width: 100%; font-size: 22px; padding: 16px; margin: 8px 0;
     background: linear-gradient(180deg, #b91c1c, #7f1d1d); color: #fff;
     box-shadow: 0 6px 20px rgba(185,28,28,.45); }
@@ -644,14 +646,20 @@ function renderHost() {
   } else if (!b.open && b.drawnCount === 0) {
     html += '<button class="btn-main" id="startBad">開放壞禮物抽籤</button>';
   } else {
+    const badRemaining = b.total - b.drawnCount;
+    const countdownBtn = badRemaining > 0
+      ? '<button class="btn-main" id="countdownBtn" disabled>' +
+        '倒數拆禮物（還有 ' + badRemaining + ' 人沒抽）</button>' +
+        '<p class="muted">全員抽完或一鍵分配後才能倒數拆</p>'
+      : '<button class="btn-main" id="countdownBtn">倒數拆禮物</button>';
     if (b.open) {
       html += '<p class="muted">全場自己按手機抽</p>' +
         '<button class="btn-gold" id="assignBtn">幫沒抽的人一鍵分配</button>' +
-        '<button class="btn-main" id="countdownBtn">倒數拆禮物</button>' +
+        countdownBtn +
         '<button class="btn-sub" id="closeBad">暫停壞禮物</button>';
     } else {
       html += '<button class="btn-gold" id="resumeBad">繼續壞禮物</button>' +
-        '<button class="btn-main" id="countdownBtn">倒數拆禮物</button>';
+        countdownBtn;
     }
   }
   if (b.results && b.results.length) {

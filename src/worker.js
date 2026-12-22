@@ -433,6 +433,12 @@ export class GiftRoom {
               return this.json({ error: "活動已結束" }, 403);
             if (!s.bad.assignment)
               return this.json({ error: "壞禮物還沒開始" }, 400);
+            const badRemaining = s.participants.filter(
+              (p) => s.bad.drawn[p.id] == null).length;
+            if (badRemaining > 0)
+              return this.json(
+                { error: "還有 " + badRemaining +
+                  " 人沒抽壞禮物，先等大家抽完或一鍵分配" }, 400);
             this.snapshot();
             // 預留 2.5 秒讓投影與所有手機輪詢到新狀態，再同步 3、2、1
             // 拆完後自動進入完成狀態（badDone 以時間推導），
