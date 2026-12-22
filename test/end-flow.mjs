@@ -134,7 +134,7 @@ async function teardown({ projCtx, phones, hostCtx }) {
     "A 參加者回顧好/壞禮物號碼");
   await phones[0].page.screenshot({ path: "screenshots/end-05-participant-ended.png" });
   ok(await waitText(host, "活動已結束") >= 0, "A 主持人後台顯示活動已結束");
-  ok((await text(host)).includes("重置整場"), "A 主持人後台保留重置整場");
+  ok((await text(host)).includes("重置活動（保留名單）"), "A 主持人後台保留重置活動（保留名單）");
   await host.screenshot({ path: "screenshots/end-06-host-ended.png" });
   s = await state();
   ok(s.ended === true && s.bad.done === true, "A 伺服器狀態 ended + bad.done");

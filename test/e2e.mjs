@@ -127,7 +127,7 @@ await api("/api/host/danmaku", { enabled: true }, true);
 await api("/api/host/undo", {}, true);
 await api("/api/host/reset", {}, true);
 s = (await api("/api/state")).data;
-ok(s.participants.length === 0 && s.locked === false, "重置回乾淨狀態");
+ok(s.participants.length === 6 && s.locked === false && s.messages.length === 0 && s.good.stage === "idle" && s.bad.drawnCount === 0, "重置活動保留名單、清抽籤與彈幕");
 
 console.log(`\n結果：${pass} pass, ${fail} fail`);
 process.exit(fail ? 1 : 0);

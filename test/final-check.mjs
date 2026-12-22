@@ -234,8 +234,8 @@ ok(!proj.url().includes("#projection"), "離開投影回上一頁");
 
 // 重置
 await host.click("#resetBtn");
-s = await waitState(x => x.participants.length === 0 && !x.locked && !x.ended);
-ok(s.participants.length === 0 && !s.locked, "重置整場乾淨待加入");
+s = await waitState(x => x.participants.length === 8 && !x.locked && !x.ended && x.messages.length === 0);
+ok(s.participants.length === 8 && !s.locked, "重置活動保留名單、回到可重新開始");
 await shot(host, "22-host-reset");
 
 console.log(`\n=== ${pass} pass / ${fail} fail ===`);

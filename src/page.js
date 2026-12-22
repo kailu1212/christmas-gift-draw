@@ -589,7 +589,7 @@ function renderHost() {
   if (s.ended) {
     html += '<div class="card"><p class="hint">🎄 活動已結束</p>' +
       '<p class="muted">投影與大家手機正在顯示結束畫面。' +
-      '按錯了可用下方「撤銷上一步」回到結束前；下一場請重置整場。</p></div>';
+      '按錯了可用下方「撤銷上一步」回到結束前；下一場請重置活動（保留名單）。</p></div>';
     if (b.results && b.results.length) {
       html += '<div class="card"><p><span class="badge">壞禮物結果</span></p>' +
         '<div class="list">' + b.results.map((r) =>
@@ -680,7 +680,7 @@ function renderHost() {
     '<button class="btn-sub" id="danmakuToggle">彈幕：' +
     (s.danmakuEnabled ? "開" : "關") + "</button>" +
     '<button class="btn-sub" id="undoBtn">撤銷上一步</button></div>' +
-    '<button class="btn-sub btn-danger" id="resetBtn">重置整場</button></div>';
+    '<button class="btn-sub btn-danger" id="resetBtn">重置活動（保留名單）</button></div>';
 
   $app.innerHTML = html;
 
@@ -724,7 +724,7 @@ function renderHost() {
   bind("danmakuToggle", () => host("danmaku", { enabled: !state.danmakuEnabled }));
   bind("undoBtn", () => host("undo"));
   bind("resetBtn", () => {
-    if (confirm("確定重置整場？名單和抽籤結果都會清掉。")) host("reset");
+    if (confirm("確定重置活動？名單與編號會保留，抽籤結果、倒數和彈幕會清掉。")) host("reset");
   });
 }
 

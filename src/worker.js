@@ -477,9 +477,24 @@ export class GiftRoom {
           }
 
           case "reset": {
-            const version = s.version;
-            this.state = freshState();
-            this.state.version = version;
+            // 只清活動狀態，保留名單、編號與裝置身分；
+            // 回到未鎖定，主持人可再刪重複加入後重新開始。
+            const participants = s.participants;
+            this.state = {
+              ...freshState(),
+              version: s.version,
+              participants,
+              nextId: Math.max(
+                s.nextId || 1,
+                ...participants.map((p) => p.id + 1),
+              ),
+              nextNumber: Math.max(
+                s.nextNumber || 1,
+                ...participants.map((p) => p.number + 1),
+              ),
+              // 彈幕內容清掉，但 id 保持單調遞增，避免舊手機增量同步錯亂
+              nextMsgId: s.nextMsgId || 1,
+            };
             break;
           }
 
