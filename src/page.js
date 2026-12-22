@@ -710,7 +710,8 @@ function renderProjection() {
         p.number + " " + esc(p.name)).join("　") + "</p>";
   } else {
     const g = s.good, b = s.bad;
-    if (g.open || g.stage === "done") {
+    // 壞禮物開始後投影只聚焦壞禮物，好禮物抽完那行不再顯示
+    if ((g.open || g.stage === "done") && !(g.stage === "done" && (b.open || badDone()))) {
       html += '<p class="proj-big">' + esc(goodStatusText()) + "</p>";
       if (g.stage === "drawn" && g.current)
         html += '<div class="big-number proj-number">' + g.current.giftNumber +
