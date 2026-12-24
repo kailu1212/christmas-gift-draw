@@ -1,6 +1,7 @@
 name = "christmas-gift-draw"
 main = "src/worker.js"
 compatibility_date = "2025-01-01"
+routes = [{ pattern = "christmas.kailu.dev", custom_domain = true }]
 
 # Durable Object：單一房間保存整場狀態，所有裝置讀同一份
 [[durable_objects.bindings]]
@@ -15,5 +16,6 @@ new_sqlite_classes = ["GiftRoom"]
 #   npx wrangler secret put HOST_PIN
 # 本地開發在 .dev.vars 寫 HOST_PIN=xxxx（.dev.vars 不要 commit）
 #
-# 不需綁自訂網域：部署後用 Cloudflare 給的 workers.dev URL 即可，
-# 投影畫面的 QR Code 會用當前站台 URL（location.origin）自動產生。
+# 正式網址 christmas.kailu.dev（2026-12-24 綁定），workers.dev 已關閉。
+# 投影畫面的 QR Code 用當前站台 URL（location.origin）自動產生，
+# 從哪個網址開投影，QR Code 就指向哪個網址。

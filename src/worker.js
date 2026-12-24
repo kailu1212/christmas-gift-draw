@@ -498,6 +498,17 @@ export class GiftRoom {
             break;
           }
 
+          case "reset-all": {
+            // 全部清空：名單、編號、活動狀態、彈幕都清掉，回到 0 人乾淨狀態。
+            // version 與 nextMsgId 保持單調遞增，避免舊手機輪詢判定沒變化。
+            this.state = {
+              ...freshState(),
+              version: s.version,
+              nextMsgId: s.nextMsgId || 1,
+            };
+            break;
+          }
+
           default:
             return this.json({ error: "未知操作" }, 404);
         }

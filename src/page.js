@@ -680,7 +680,8 @@ function renderHost() {
     '<button class="btn-sub" id="danmakuToggle">彈幕：' +
     (s.danmakuEnabled ? "開" : "關") + "</button>" +
     '<button class="btn-sub" id="undoBtn">撤銷上一步</button></div>' +
-    '<button class="btn-sub btn-danger" id="resetBtn">重置活動（保留名單）</button></div>';
+    '<button class="btn-sub btn-danger" id="resetBtn">重置活動（保留名單）</button>' +
+    '<button class="btn-sub btn-danger" id="resetAllBtn">全部清空（名單也清掉）</button></div>';
 
   $app.innerHTML = html;
 
@@ -725,6 +726,9 @@ function renderHost() {
   bind("undoBtn", () => host("undo"));
   bind("resetBtn", () => {
     if (confirm("確定重置活動？名單與編號會保留，抽籤結果、倒數和彈幕會清掉。")) host("reset");
+  });
+  bind("resetAllBtn", () => {
+    if (confirm("確定全部清空？參加者名單、編號、抽籤結果和彈幕全部清掉，回到 0 人。")) host("reset-all");
   });
 }
 
