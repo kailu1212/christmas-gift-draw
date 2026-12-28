@@ -4,9 +4,8 @@
 主持人用手機控場、投影大螢幕同步顯示狀態——不用籤筒、不用紙籤，
 好禮物接龍與壞禮物全場同時拆，兩種玩法一站完成。
 
-- **正式站**：<https://christmas.kailu.dev>
-  （2026/12/26 活動已結束，目前是名單清空的乾淨待加入狀態；
-  主持人頁 `#host` 需密碼，投影頁 `#projection`）
+- **狀態**：2026/12/26 活動已結束，線上 demo 已關閉；
+  可依下方部署步驟自行架設（主持人頁 `#host` 需密碼，投影頁 `#projection`）
 - **技術**：Cloudflare Worker + Durable Object、原生 HTML/CSS/JS（無框架、無 build step）
 - **規模**：單一房間、上限 60 人，跑在 Cloudflare 免費額度內
 
@@ -194,7 +193,7 @@ npm run deploy                     # 等同 wrangler deploy
   `routes = [{ pattern = "你的網域", custom_domain = true }]`
   （放在 `compatibility_date` 之後），或在 Cloudflare 後台
   Worker → Settings → Domains & Routes 綁定。
-  本站正式網址 `christmas.kailu.dev` 就是這樣綁的。
+  活動當天就是這樣綁自訂網域的；不綁也沒關係，workers.dev 網址就能用。
 - 也可以在 Cloudflare 後台把 Worker 連接這個 repo（Workers Builds），
   之後 push 到 main 自動部署；`HOST_PIN` 仍要用 secret 設定，不要寫進 repo。
 
