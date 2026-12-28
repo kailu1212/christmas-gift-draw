@@ -164,10 +164,11 @@ Cloudflare Workers 與 Durable Objects 免費版每天各 100,000 次請求，
 
 ## 實際流量（Cloudflare Analytics）
 
-活動結束後用 Cloudflare GraphQL Analytics API 查 Worker
-`christmas-gift-draw` 的實際請求量（台北時間，12/28 為截至查詢時）：
+活動結束後查 Worker `christmas-gift-draw` 的實際請求量
+（台北時間，12/28 為截至查詢時）。下圖為 Cloudflare Workers Metrics
+後台實際截圖（2026-12-22 至 12-28，Invocations 31.86k、Error rate 0.0%）：
 
-![Cloudflare Worker 每日請求數：活動日 12/26 共 15,932 次、錯誤 0](docs/images/cloudflare-traffic.svg)
+![Cloudflare Workers Metrics 後台截圖：Invocations 31.86k、Error rate 0.0%、Dec 26 活動日高峰](docs/images/cloudflare-metrics.svg)
 
 - 12/22–12/28 總請求 **31,855 次、錯誤 0**；
   開發／測試期（12/22–12/25）約 15,490 次。
