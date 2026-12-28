@@ -138,7 +138,7 @@ const $app = document.getElementById("app");
 let view = location.hash === "#host" ? "host"
   : location.hash === "#projection" ? "projection" : "participant";
 let state = null;
-let hostPin = sessionStorage.getItem("hostPin") || "";
+let hostPin = ""; // 不存 sessionStorage，重新整理需重新輸入密碼
 let hostAuthed = false;
 let rolling = null; // {kind, until} 號碼跳動揭曉中
 let seenMsgId = null; // null = 尚未載入，第一次抓到的歷史彈幕只標已讀、不重播
@@ -147,7 +147,7 @@ let serverOffset = 0;
 
 let token = localStorage.getItem("giftToken");
 if (!token) {
-  token = Math.random().toString(36).slice(2) + Date.now().toString(36);
+  token = crypto.randomUUID();
   localStorage.setItem("giftToken", token);
 }
 
@@ -561,7 +561,6 @@ function renderHost() {
       try {
         await api("/api/host/login", {}, true);
         hostAuthed = true;
-        sessionStorage.setItem("hostPin", hostPin);
         refresh(true);
       } catch (e) {
         document.getElementById("pinErr").textContent = "密碼錯誤";

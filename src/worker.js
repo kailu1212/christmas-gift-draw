@@ -105,11 +105,14 @@ export class GiftRoom {
   }
 
   hostPin() {
-    return this.env.HOST_PIN || "0000";
+    // Fail closed：沒設 HOST_PIN secret 就沒有主持人密碼，
+    // 絕不提供預設值，避免部署者忘記設定時任何人都能進後台。
+    return this.env.HOST_PIN || null;
   }
 
   isHost(req) {
-    return req.headers.get("x-host-pin") === this.hostPin();
+    const pin = this.hostPin();
+    return !!pin && req.headers.get("x-host-pin") === pin;
   }
 
   publicState(myToken, asHost, sinceMsgId = null) {
@@ -208,8 +211,12 @@ export class GiftRoom {
     const asHost = this.isHost(req);
     const myToken = body.token || url.searchParams.get("token") || null;
 
-    const needHost = () =>
-      asHost ? null : this.json({ error: "需要主持人密碼" }, 401);
+    const needHost = () => {
+      if (!this.hostPin())
+        return this.json(
+          { error: "尚未設定 HOST_PIN secret，主持人功能停用" }, 503);
+      return asHost ? null : this.json({ error: "需要主持人密碼" }, 401);
+    };
 
     try {
       // ---- 讀狀態（輪詢）----

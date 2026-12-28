@@ -53,6 +53,7 @@
 - 彈幕開關、**撤銷上一步**（按錯可退回）。
 - 兩種重置：「重置活動（保留名單）」只清抽籤結果與活動狀態，
   名單與編號保留；「全部清空（名單也清掉）」回到 0 人乾淨狀態。
+  注意：「全部清空」不可恢復，名單與抽籤結果清掉就救不回來。
 
 ### 投影（電腦大螢幕，`#projection`）
 
@@ -156,7 +157,7 @@ Cloudflare Workers 與 Durable Objects 免費版每天各 100,000 次請求，
 | `test/stress.mjs` | 30 人壓力測試 | 見下 |
 | `test/final-check.mjs` | 全功能最終驗證 | 70 pass / 0 fail |
 
-30 人壓力測試（結果存 `screenshots/stress-result.json`，本地）：
+30 人壓力測試（`test/stress.mjs`，結果摘要如下）：
 30 人同時加入 30/30 成功、編號不重複；投影約 2.05 秒同步到全員加入，
 樣本手機 0.96／1.96 秒；105 則彈幕送出 105/105 成功，
 投影、手機、主持人三畫面皆 105/105 顯示、零遺漏
@@ -196,11 +197,15 @@ git clone https://github.com/kailu1212/christmas-gift-draw.git
 cd christmas-gift-draw
 npm install
 npx wrangler login                 # 瀏覽器授權 Cloudflare
-npx wrangler secret put HOST_PIN   # 設定主持人密碼（只存 secret，不要寫進程式碼）
-npm run deploy                     # 等同 wrangler deploy
+npx wrangler secret put HOST_PIN   # 先設定主持人密碼（只存 secret，不要寫進程式碼）
+npm run deploy                     # 再部署（等同 wrangler deploy）
 ```
 
-- `HOST_PIN` secret 只需設定一次，重新部署不會被覆蓋。
+- **先設 `HOST_PIN` secret 再 deploy**：程式沒有預設密碼，
+  沒設 secret 時主持人功能會直接停用（fail closed），任何密碼都進不了後台。
+  secret 只需設定一次，重新部署不會被覆蓋。
+- 這是為單場現場活動設計的一次性工具（彈幕刻意不防洗版、加入不驗證身分），
+  不建議長期公開部署；活動結束後建議關閉入口或刪除 Worker。
 - 部署後拿到 `https://christmas-gift-draw.<你的帳號>.workers.dev` 即可使用：
   參加者開首頁、主持人加 `#host`、投影加 `#projection`，
   QR Code 自動指向當前網址。

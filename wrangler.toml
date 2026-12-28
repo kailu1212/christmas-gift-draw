@@ -1,7 +1,7 @@
 name = "christmas-gift-draw"
 main = "src/worker.js"
 compatibility_date = "2025-01-01"
-routes = [{ pattern = "christmas.kailu.dev", custom_domain = true }]
+# routes = [{ pattern = "你的網域", custom_domain = true }]  # 自訂網域範例，需要時取消註解並換成自己的網域
 
 # Durable Object：單一房間保存整場狀態，所有裝置讀同一份
 [[durable_objects.bindings]]
@@ -16,6 +16,6 @@ new_sqlite_classes = ["GiftRoom"]
 #   npx wrangler secret put HOST_PIN
 # 本地開發在 .dev.vars 寫 HOST_PIN=xxxx（.dev.vars 不要 commit）
 #
-# 正式網址 christmas.kailu.dev（2026-12-24 綁定），workers.dev 已關閉。
+# 活動期間曾綁自訂網域，活動結束後已移除；預設用 workers.dev 網址即可。
 # 投影畫面的 QR Code 用當前站台 URL（location.origin）自動產生，
 # 從哪個網址開投影，QR Code 就指向哪個網址。
